@@ -1,1 +1,350 @@
-{"components":{"schemas":{"CheckResponse":{"properties":{"checkedAt":{"format":"date-time","type":"string"},"deliverabilityScore":{"description":"Overall score from 0 to 100.","maximum":100,"minimum":0,"type":"integer"},"dmarc":{"properties":{"policy":{"description":"DMARC policy: none, quarantine, or reject.","enum":["none","quarantine","reject",null],"nullable":true,"type":"string"},"record":{"nullable":true,"type":"string"},"status":{"enum":["present","missing"],"type":"string"}},"required":["status","policy","record"],"type":"object"},"domain":{"type":"string"},"issues":{"description":"Plain-English list of problems found.","items":{"type":"string"},"type":"array"},"mx":{"properties":{"provider":{"description":"Detected email provider, for example Google Workspace or Microsoft 365.","nullable":true,"type":"string"},"records":{"items":{"properties":{"exchange":{"type":"string"},"priority":{"type":"integer"}},"required":["exchange","priority"],"type":"object"},"type":"array"},"status":{"enum":["present","missing"],"type":"string"}},"required":["status","provider","records"],"type":"object"},"ok":{"type":"boolean"},"spf":{"properties":{"allMechanism":{"description":"SPF all mechanism, for example -all or ~all.","nullable":true,"type":"string"},"record":{"nullable":true,"type":"string"},"status":{"enum":["present","missing"],"type":"string"}},"required":["status","record","allMechanism"],"type":"object"},"ssl":{"properties":{"daysRemaining":{"nullable":true,"type":"integer"},"error":{"nullable":true,"type":"string"},"issuer":{"nullable":true,"type":"string"},"protocol":{"nullable":true,"type":"string"},"status":{"enum":["valid","expired","not-yet-valid","invalid","unreachable"],"type":"string"},"subject":{"nullable":true,"type":"string"},"valid":{"type":"boolean"},"validFrom":{"format":"date-time","nullable":true,"type":"string"},"validTo":{"format":"date-time","nullable":true,"type":"string"}},"required":["status","valid","issuer","subject","validFrom","validTo","daysRemaining","protocol","error"],"type":"object"}},"required":["ok","domain","deliverabilityScore","mx","spf","dmarc","ssl","issues","checkedAt"],"type":"object"},"ErrorResponse":{"properties":{"error":{"properties":{"code":{"type":"string"},"message":{"type":"string"}},"required":["code","message"],"type":"object"},"ok":{"example":false,"type":"boolean"}},"required":["ok","error"],"type":"object"}}},"info":{"description":"Check a domain's MX records, email provider, SPF, DMARC and SSL certificate as structured JSON, with a deliverability score and plain-English issues.","license":{"name":"MIT"},"title":"Domain DNS, SSL & Deliverability Inspector","version":"1.0.0"},"openapi":"3.0.3","paths":{"/api/check":{"get":{"description":"Checks a public domain's MX records and detected email provider, SPF record, DMARC record and policy, and SSL/TLS certificate, returning a deliverability score (0-100) and plain-English issues as structured JSON.","operationId":"checkDomain","parameters":[{"description":"Public domain to check, for example github.com. A URL or email address is also accepted.","in":"query","name":"domain","required":true,"schema":{"example":"github.com","type":"string"}}],"responses":{"200":{"content":{"application/json":{"example":{"checkedAt":"2026-12-02T13:34:39.889Z","deliverabilityScore":98,"dmarc":{"policy":"reject","record":"v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com","status":"present"},"domain":"google.com","issues":[],"mx":{"provider":"Google Workspace","records":[{"exchange":"smtp.google.com","priority":10}],"status":"present"},"ok":true,"spf":{"allMechanism":"~all","record":"v=spf1 include:_spf.google.com ~all","status":"present"},"ssl":{"daysRemaining":53,"error":null,"issuer":"Google Trust Services","protocol":"TLSv1.3","status":"valid","subject":"*.google.com","valid":true,"validFrom":"2026-11-01T00:00:00.000Z","validTo":"2027-01-24T00:00:00.000Z"}},"schema":{"$ref":"#/components/schemas/CheckResponse"}}},"description":"Deliverability check result for the requested domain."},"400":{"content":{"application/json":{"example":{"error":{"code":"bad_request","message":"Missing required query parameter: domain"},"ok":false},"schema":{"$ref":"#/components/schemas/ErrorResponse"}}},"description":"Missing or invalid domain, or a local/private/IP input."},"502":{"content":{"application/json":{"example":{"error":{"code":"dns_error","message":"DNS lookup failed (EREFUSED)."},"ok":false},"schema":{"$ref":"#/components/schemas/ErrorResponse"}}},"description":"DNS lookup failure."}},"summary":"Check a domain's DNS, SSL and email deliverability setup"}}},"servers":[{"description":"Production","url":"https://domain-deliverability-api.vercel.app"}]}
+{
+    "components": {
+        "schemas": {
+            "CheckResponse": {
+                "properties": {
+                    "checkedAt": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "deliverabilityScore": {
+                        "description": "Overall score from 0 to 100.",
+                        "maximum": 100,
+                        "minimum": 0,
+                        "type": "integer"
+                    },
+                    "dmarc": {
+                        "properties": {
+                            "policy": {
+                                "description": "DMARC policy: none, quarantine, or reject.",
+                                "enum": [
+                                    "none",
+                                    "quarantine",
+                                    "reject",
+                                    null
+                                ],
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "record": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "status": {
+                                "enum": [
+                                    "present",
+                                    "missing"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "policy",
+                            "record"
+                        ],
+                        "type": "object"
+                    },
+                    "domain": {
+                        "type": "string"
+                    },
+                    "issues": {
+                        "description": "Plain-English list of problems found.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "mx": {
+                        "properties": {
+                            "provider": {
+                                "description": "Detected email provider, for example Google Workspace or Microsoft 365.",
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "records": {
+                                "items": {
+                                    "properties": {
+                                        "exchange": {
+                                            "type": "string"
+                                        },
+                                        "priority": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "exchange",
+                                        "priority"
+                                    ],
+                                    "type": "object"
+                                },
+                                "type": "array"
+                            },
+                            "status": {
+                                "enum": [
+                                    "present",
+                                    "missing"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "provider",
+                            "records"
+                        ],
+                        "type": "object"
+                    },
+                    "ok": {
+                        "type": "boolean"
+                    },
+                    "spf": {
+                        "properties": {
+                            "allMechanism": {
+                                "description": "SPF all mechanism, for example -all or ~all.",
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "record": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "status": {
+                                "enum": [
+                                    "present",
+                                    "missing"
+                                ],
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "record",
+                            "allMechanism"
+                        ],
+                        "type": "object"
+                    },
+                    "ssl": {
+                        "properties": {
+                            "daysRemaining": {
+                                "nullable": true,
+                                "type": "integer"
+                            },
+                            "error": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "issuer": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "protocol": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "status": {
+                                "enum": [
+                                    "valid",
+                                    "expired",
+                                    "not-yet-valid",
+                                    "invalid",
+                                    "unreachable"
+                                ],
+                                "type": "string"
+                            },
+                            "subject": {
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "valid": {
+                                "type": "boolean"
+                            },
+                            "validFrom": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                            },
+                            "validTo": {
+                                "format": "date-time",
+                                "nullable": true,
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "status",
+                            "valid",
+                            "issuer",
+                            "subject",
+                            "validFrom",
+                            "validTo",
+                            "daysRemaining",
+                            "protocol",
+                            "error"
+                        ],
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "ok",
+                    "domain",
+                    "deliverabilityScore",
+                    "mx",
+                    "spf",
+                    "dmarc",
+                    "ssl",
+                    "issues",
+                    "checkedAt"
+                ],
+                "type": "object"
+            },
+            "ErrorResponse": {
+                "properties": {
+                    "error": {
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "message": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "code",
+                            "message"
+                        ],
+                        "type": "object"
+                    },
+                    "ok": {
+                        "example": false,
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "ok",
+                    "error"
+                ],
+                "type": "object"
+            }
+        }
+    },
+    "info": {
+        "description": "Check a domain's MX records, email provider, SPF, DMARC and SSL certificate as structured JSON, with a deliverability score and plain-English issues.",
+        "license": {
+            "name": "MIT"
+        },
+        "title": "Domain DNS, SSL & Deliverability Inspector",
+        "version": "1.0.0"
+    },
+    "openapi": "3.0.3",
+    "paths": {
+        "/api/check": {
+            "get": {
+                "description": "Checks a public domain's MX records and detected email provider, SPF record, DMARC record and policy, and SSL/TLS certificate, returning a deliverability score (0-100) and plain-English issues as structured JSON.",
+                "operationId": "checkDomain",
+                "parameters": [
+                    {
+                        "description": "Public domain to check, for example github.com. A URL or email address is also accepted.",
+                        "in": "query",
+                        "name": "domain",
+                        "required": true,
+                        "schema": {
+                            "example": "github.com",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "checkedAt": "2026-12-02T13:34:39.889Z",
+                                    "deliverabilityScore": 98,
+                                    "dmarc": {
+                                        "policy": "reject",
+                                        "record": "v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com",
+                                        "status": "present"
+                                    },
+                                    "domain": "google.com",
+                                    "issues": [],
+                                    "mx": {
+                                        "provider": "Google Workspace",
+                                        "records": [
+                                            {
+                                                "exchange": "smtp.google.com",
+                                                "priority": 10
+                                            }
+                                        ],
+                                        "status": "present"
+                                    },
+                                    "ok": true,
+                                    "spf": {
+                                        "allMechanism": "~all",
+                                        "record": "v=spf1 include:_spf.google.com ~all",
+                                        "status": "present"
+                                    },
+                                    "ssl": {
+                                        "daysRemaining": 53,
+                                        "error": null,
+                                        "issuer": "Google Trust Services",
+                                        "protocol": "TLSv1.3",
+                                        "status": "valid",
+                                        "subject": "*.google.com",
+                                        "valid": true,
+                                        "validFrom": "2026-11-01T00:00:00.000Z",
+                                        "validTo": "2027-01-24T00:00:00.000Z"
+                                    }
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/CheckResponse"
+                                }
+                            }
+                        },
+                        "description": "Deliverability check result for the requested domain."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "error": {
+                                        "code": "bad_request",
+                                        "message": "Missing required query parameter: domain"
+                                    },
+                                    "ok": false
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "Missing or invalid domain, or a local/private/IP input."
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "example": {
+                                    "error": {
+                                        "code": "dns_error",
+                                        "message": "DNS lookup failed (EREFUSED)."
+                                    },
+                                    "ok": false
+                                },
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        },
+                        "description": "DNS lookup failure."
+                    }
+                },
+                "summary": "Check a domain's DNS, SSL and email deliverability setup"
+            }
+        }
+    },
+    "servers": [
+        {
+            "description": "Production",
+            "url": "https://domain-deliverability-api.vercel.app"
+        }
+    ]
+}
