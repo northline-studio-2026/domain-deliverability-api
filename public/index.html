@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Domain DNS, SSL &amp; Deliverability Inspector API</title>
+  <meta name="description" content="Check a domain's MX records, email provider, SPF, DMARC and SSL certificate as JSON, with a deliverability score.">
+  <style>
+    :root { color-scheme: light; font-family: Georgia, "Times New Roman", serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f4f6f1; color: #1e2620; }
+    main { max-width: 920px; margin: 0 auto; padding: 56px 22px 72px; }
+    .kicker { font: 700 12px/1.4 Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #7a4d10; }
+    h1 { font-size: clamp(38px, 7vw, 64px); line-height: 1; margin: 14px 0 18px; max-width: 780px; }
+    p { font-size: 19px; line-height: 1.55; max-width: 700px; }
+    form { display: flex; gap: 10px; margin: 34px 0 14px; flex-wrap: wrap; }
+    input { flex: 1 1 420px; padding: 15px 16px; border: 1px solid #2b3a30; border-radius: 4px; font: 16px Arial, sans-serif; background: #fffef8; }
+    button { padding: 15px 22px; border: 1px solid #274434; border-radius: 4px; background: #274434; color: #fff; font: 700 15px Arial, sans-serif; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .examples { font: 14px Arial, sans-serif; color: #55635a; }
+    .examples button { padding: 0; border: 0; background: none; color: #274434; text-decoration: underline; font-size: 14px; }
+    pre { margin-top: 28px; padding: 20px; overflow: auto; background: #18231c; color: #eaf3ec; border-radius: 6px; font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 180px; white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="kicker">Developer utility</div>
+    <h1>Domain DNS, SSL &amp; Deliverability Inspector</h1>
+    <p>Enter a domain to check its MX records and email provider, SPF and DMARC records, and SSL/TLS certificate — with a deliverability score and plain-English issues.</p>
+
+    <form id="check-form">
+      <input id="domain" type="text" value="github.com" aria-label="Domain" required>
+      <button id="submit" type="submit">Check</button>
+    </form>
+    <div class="examples">
+      Try:
+      <button type="button" data-domain="github.com">github.com</button>
+      ·
+      <button type="button" data-domain="google.com">google.com</button>
+    </div>
+
+    <pre id="output">Results will appear here as JSON.</pre>
+  </main>
+
+  <script>
+    const form = document.querySelector("#check-form");
+    const input = document.querySelector("#domain");
+    const button = document.querySelector("#submit");
+    const output = document.querySelector("#output");
+
+    async function check(domain) {
+      button.disabled = true;
+      output.textContent = "Checking " + domain + " …";
+      try {
+        const response = await fetch("/api/check?domain=" + encodeURIComponent(domain));
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        output.textContent = JSON.stringify({ ok: false, error: String(error) }, null, 2);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      check(input.value.trim());
+    });
+
+    document.querySelectorAll("[data-domain]").forEach((example) => {
+      example.addEventListener("click", () => {
+        input.value = example.dataset.domain;
+        check(input.value);
+      });
+    });
+  </script>
+</body>
+</html>
