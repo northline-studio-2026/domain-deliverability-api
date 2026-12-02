@@ -1,0 +1,16 @@
+{
+    "description": "Check a domain's MX records, email provider, SPF, DMARC and SSL certificate as structured JSON, with a deliverability score.",
+    "engines": {
+        "node": ">=18"
+    },
+    "license": "MIT",
+    "name": "domain-deliverability-api",
+    "private": true,
+    "scripts": {
+        "dev": "node --watch server.js",
+        "start": "node server.js",
+        "test": "node --test"
+    },
+    "type": "module",
+    "version": "1.0.0"
+}
